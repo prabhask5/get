@@ -1,0 +1,8 @@
+{
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "get",
+  "main": "src/index.js",
+  "compatibility_date": "2025-11-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "get.prabhas.io", "custom_domain": true }]
+}
