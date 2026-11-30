@@ -1,6 +1,8 @@
 // get.prabhas.io — serves install scripts straight from their public GitHub repos.
 // To add a tool: add one line to ROUTES, push to main, Cloudflare redeploys.
 
+import PAGE from "./page.html";
+
 const ROUTES = {
   "/moi/install.sh": "https://raw.githubusercontent.com/prabhask5/moi/main/install.sh",
   "/devbox/install.sh": "https://raw.githubusercontent.com/prabhask5/devbox/main/install.sh",
@@ -21,7 +23,18 @@ export default {
     const { pathname } = new URL(req.url);
 
     if (pathname === "/") {
-      return text(Object.keys(ROUTES).map((p) => `https://get.prabhas.io${p}`).join("\n") + "\n");
+      // Browsers get the page; curl and friends keep getting the plain list.
+      const wantsHtml = (req.headers.get("accept") || "").includes("text/html");
+      const headers = {
+        "content-type": wantsHtml ? "text/html; charset=utf-8" : "text/plain; charset=utf-8",
+        "cache-control": `public, max-age=${CACHE_SECONDS}`,
+        "x-content-type-options": "nosniff",
+        vary: "Accept",
+      };
+      const body = wantsHtml
+        ? PAGE
+        : Object.keys(ROUTES).map((p) => `https://get.prabhas.io${p}`).join("\n") + "\n";
+      return new Response(req.method === "HEAD" ? null : body, { headers });
     }
 
     const upstream = ROUTES[pathname];

@@ -18,9 +18,11 @@ curl -fsSL https://get.prabhas.io/moi/install.sh | sh
 - Responses are cached for 5 minutes, so a change to an install script can take up to 5 minutes to show up.
 - This is deliberately not hosted on the homelab: the moi installer has to work when the server is down.
 
+- `/` content-negotiates: browsers get `src/page.html`, `curl` gets a plain list of the script URLs.
+
 ## Adding a tool
 
-Add a line to `ROUTES` in `src/index.js` and push.
+Add a line to `ROUTES` in `src/index.js`, add a section to `src/page.html`, and push.
 
 ## Local dev
 

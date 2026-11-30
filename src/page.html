@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>get.prabhas.io</title>
+<meta name="description" content="Install scripts for moi and devbox.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13' font-family='monospace'>$</text></svg>">
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1c1b19; --muted: #6d6a63; --line: #e4e1da;
+    --code-bg: #f1efe9; --accent: #c2410c; --ok: #15803d;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121110; --fg: #ecebe7; --muted: #9a968d; --line: #2a2825;
+      --code-bg: #1c1a18; --accent: #fb923c; --ok: #4ade80;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.55 var(--sans);
+  }
+  main { max-width: 44rem; margin: 0 auto; padding: 4.5rem 1.5rem 3rem; }
+  header h1 {
+    font: 600 1.05rem var(--mono); margin: 0 0 .4rem; letter-spacing: -.01em;
+  }
+  header h1 span { color: var(--accent); }
+  header p { margin: 0; color: var(--muted); }
+  section { margin-top: 3rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+  .title { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  h2 { font: 600 1.35rem var(--mono); margin: 0; letter-spacing: -.02em; }
+  .title a { font-size: .875rem; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .title a:hover { color: var(--fg); }
+  section > p { margin: .5rem 0 1rem; }
+  .cmd {
+    display: flex; align-items: stretch; background: var(--code-bg);
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+  }
+  .cmd code {
+    flex: 1; padding: .8rem 1rem; font: .875rem/1.5 var(--mono);
+    overflow-x: auto; white-space: nowrap;
+  }
+  .cmd code::before { content: "$ "; color: var(--muted); user-select: none; }
+  .cmd button {
+    font: .8rem var(--mono); color: var(--muted); background: none;
+    border: 0; border-left: 1px solid var(--line); padding: 0 1rem; cursor: pointer;
+    min-width: 5.5rem;
+  }
+  .cmd button:hover { color: var(--fg); }
+  .cmd button.done { color: var(--ok); }
+  .note { font-size: .875rem; color: var(--muted); margin: .75rem 0 0; }
+  .note code { font: .8125rem var(--mono); }
+  .note a { color: inherit; }
+  footer { margin-top: 3.5rem; font-size: .8125rem; color: var(--muted); }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><span>$</span> get.prabhas.io</h1>
+    <p>Install scripts for my open-source tools. Each one is served straight from the tool's GitHub repo.</p>
+  </header>
+
+  <section>
+    <div class="title">
+      <h2>moi</h2>
+      <a href="https://github.com/prabhask5/moi">github.com/prabhask5/moi →</a>
+    </div>
+    <p>One tool to run a Linux server: it watches the machine, snapshots its configuration, backs up what matters off-site, and rebuilds the whole server on new hardware.</p>
+    <div class="cmd">
+      <code>curl -fsSL https://get.prabhas.io/moi/install.sh | sh</code>
+      <button type="button" aria-label="Copy the moi install command">copy</button>
+    </div>
+    <p class="note">Downloads the static binary for your CPU and installs it only if its SHA-256 matches the release. Options go after <code>sh -s --</code>, e.g. <code>--version X.Y.Z</code>. <a href="/moi/install.sh">Read the script</a>.</p>
+  </section>
+
+  <section>
+    <div class="title">
+      <h2>devbox</h2>
+      <a href="https://github.com/prabhask5/devbox">github.com/prabhask5/devbox →</a>
+    </div>
+    <p>A self-hosted development VM that sleeps when idle and wakes on demand, with long-running AI coding agents you can watch and steer from your phone.</p>
+    <div class="cmd">
+      <code>curl -fsSL https://get.prabhas.io/devbox/install.sh | sh</code>
+      <button type="button" aria-label="Copy the devbox install command">copy</button>
+    </div>
+    <p class="note"><a href="/devbox/install.sh">Read the script</a>.</p>
+  </section>
+
+  <footer>
+    Piping to <code>sh</code> runs code from the internet. Open the script first if you'd like to see what it does.
+    · <a href="https://github.com/prabhask5">github.com/prabhask5</a>
+  </footer>
+</main>
+<script>
+  for (const btn of document.querySelectorAll(".cmd button")) {
+    btn.addEventListener("click", async () => {
+      const text = btn.previousElementSibling.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "copied";
+        btn.classList.add("done");
+      } catch {
+        btn.textContent = "failed";
+      }
+      setTimeout(() => { btn.textContent = "copy"; btn.classList.remove("done"); }, 1500);
+    });
+  }
+</script>
+</body>
+</html>
