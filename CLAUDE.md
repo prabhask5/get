@@ -1,6 +1,6 @@
 # get
 
-A Cloudflare Worker (`src/index.js`) that serves install scripts from GitHub at stable URLs on get.prabhas.io. `README.md` says what it does; `docs/development.md` how to run it. This file holds the rules.
+A Cloudflare Worker (`src/index.js`) that serves install scripts from GitHub at stable URLs on get.prabhas.io. `README.md` says what it does; [`ARCHITECTURE.md`](ARCHITECTURE.md) explains every part in depth; `docs/development.md` how to run it. This file holds the rules.
 
 ## Layout
 

@@ -26,7 +26,7 @@ Add a line to `ROUTES` in `src/index.js` and a section to `src/page.html`, and e
 
 ## Development
 
-See [docs/development.md](docs/development.md).
+How it works, in depth: [ARCHITECTURE.md](ARCHITECTURE.md). Setting up and running it: [docs/development.md](docs/development.md).
 
 ## License
 
