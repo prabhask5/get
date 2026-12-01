@@ -1,0 +1,20 @@
+# CI stages for the shared pipeline (github.com/prabhask5/standards, README "tests/ci.toml").
+version = 1
+
+[defaults]
+setup = ["node"]
+before = ["npm ci"]
+env = { WRANGLER_SEND_METRICS = "false" }
+
+[quick]
+run = ["npm run format:check", "node --check src/index.js"]
+
+[[stage]]
+name = "static"
+retry = 0
+run = ["npm run format:check", "node --check src/index.js", "npx wrangler deploy --dry-run --outdir dist"]
+
+[[stage]]
+name = "unit"
+run = "npm test"
+covers = ["tests/**/*.test.mjs"]

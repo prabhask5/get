@@ -6,5 +6,5 @@
   "workers_dev": false,
   // Lets src/index.js import src/page.html as a string.
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": false }],
-  "routes": [{ "pattern": "get.prabhas.io", "custom_domain": true }]
+  "routes": [{ "pattern": "get.prabhas.io", "custom_domain": true }],
 }

@@ -1,0 +1,30 @@
+# get
+
+A Cloudflare Worker (`src/index.js`) that serves install scripts from GitHub at stable URLs on get.prabhas.io. `README.md` says what it does; [`ARCHITECTURE.md`](ARCHITECTURE.md) explains every part in depth; `docs/development.md` how to run it. This file holds the rules.
+
+## Layout
+
+| Path             | What                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------ |
+| `src/index.js`   | The whole Worker: `ROUTES` (path → raw GitHub URL), the index, the proxy                               |
+| `src/page.html`  | The page at `/` for browsers, imported as text (the `Text` rule in `wrangler.jsonc`)                   |
+| `wrangler.jsonc` | Worker name (must match the dashboard), custom domain, module rules                                    |
+| `tests/`         | `node:test` tests of the handler with `fetch` stubbed; `html-loader.mjs` imports `.html` like wrangler |
+
+## Rules
+
+- **Never copy a script into this repository.** The point is that a tool's `install.sh` has one home, its own repository. A route maps a path to that file on `main`.
+- **Keep the URLs stable.** Install commands are pasted in READMEs and people's notes. Never rename or remove a route; add new ones.
+- **No dependencies at runtime.** The Worker uses only the platform (`fetch`, `Response`). `wrangler` and `prettier` are dev tools.
+- Every response is `text/plain` except the page; `x-content-type-options: nosniff` everywhere, so a browser never runs a script it was shown.
+- The cache is 5 minutes (`CACHE_SECONDS`) at the edge and in browsers. Longer makes fixes to installers slow to reach people.
+- Changing a route or the index output: change `tests/worker.test.mjs` first.
+
+## Deploying
+
+Cloudflare Workers Builds is connected to the repository and runs `npx wrangler deploy` on every push to `main`. The ruleset only lets reviewed, green pull requests reach `main`. CI runs `wrangler deploy --dry-run`, so a configuration that would not deploy fails the pull request.
+
+## Outside programs
+
+- **Cloudflare Workers** (compatibility date `2025-11-01`): `fetch` with `cf.cacheTtl` and `cacheEverything` caches the upstream response at the edge; a `custom_domain` route makes Cloudflare manage the DNS record and certificate.
+- **wrangler** 4.45: the `Text` rule turns `import PAGE from "./page.html"` into a string.

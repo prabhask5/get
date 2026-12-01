@@ -33,7 +33,9 @@ export default {
       };
       const body = wantsHtml
         ? PAGE
-        : Object.keys(ROUTES).map((p) => `https://get.prabhas.io${p}`).join("\n") + "\n";
+        : Object.keys(ROUTES)
+            .map((p) => `https://get.prabhas.io${p}`)
+            .join("\n") + "\n";
       return new Response(req.method === "HEAD" ? null : body, { headers });
     }
 
