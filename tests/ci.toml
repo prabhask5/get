@@ -1,4 +1,4 @@
-# CI stages for the shared pipeline (github.com/prabhask5/.github, README "tests/ci.toml").
+# CI stages for the shared pipeline (github.com/prabhask5/standards, README "tests/ci.toml").
 version = 1
 
 [defaults]

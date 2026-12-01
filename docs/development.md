@@ -41,4 +41,4 @@ Before every push, `.githooks/pre-push` runs the quick checks from `tests/ci.tom
 
 ## CI and deploys
 
-Pull requests run the shared pipeline from [prabhask5/.github](https://github.com/prabhask5/.github): `static` (format, syntax, `wrangler deploy --dry-run`) and `unit`. `ci / required` must pass before merging. A merge to `main` is deployed by Cloudflare Workers Builds.
+Pull requests run the shared pipeline from [prabhask5/standards](https://github.com/prabhask5/standards): `static` (format, syntax, `wrangler deploy --dry-run`) and `unit`. `ci / required` must pass before merging. A merge to `main` is deployed by Cloudflare Workers Builds.
