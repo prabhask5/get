@@ -27,4 +27,4 @@ Cloudflare Workers Builds is connected to the repository and runs `npx wrangler 
 ## Outside programs
 
 - **Cloudflare Workers** (compatibility date `2025-11-01`): `fetch` with `cf.cacheTtl` and `cacheEverything` caches the upstream response at the edge; a `custom_domain` route makes Cloudflare manage the DNS record and certificate.
-- **wrangler** 4.45: the `Text` rule turns `import PAGE from "./page.html"` into a string.
+- **wrangler** 4.170 (with `ws` overridden to a fixed 8.x; wrangler pins a vulnerable one): the `Text` rule turns `import PAGE from "./page.html"` into a string.
