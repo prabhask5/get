@@ -7,4 +7,6 @@
   // Lets src/index.js import src/page.html as a string.
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": false }],
   "routes": [{ "pattern": "get.prabhas.io", "custom_domain": true }],
+  // Workers Builds runs `wrangler preview` for pull requests, which refuses to run without this block.
+  "previews": {},
 }

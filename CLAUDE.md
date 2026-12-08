@@ -22,7 +22,7 @@ A Cloudflare Worker (`src/index.js`) that serves install scripts from GitHub at 
 
 ## Deploying
 
-Cloudflare Workers Builds is connected to the repository and runs `npx wrangler deploy` on every push to `main`. A configuration that would not deploy fails the pull request (`wrangler deploy --dry-run`).
+Cloudflare Workers Builds is connected to the repository and runs `npx wrangler deploy` on every push to `main`. A configuration that would not deploy fails the pull request (`wrangler deploy --dry-run`). For other branches it runs `npx wrangler preview`, which fails without the `previews` block in `wrangler.jsonc`, even an empty one.
 
 ## Outside programs
 
