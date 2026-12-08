@@ -89,7 +89,7 @@ Piping a URL into `sh` makes this service part of the trust chain, so:
 
 - **Hosting:** a Cloudflare Worker named `get` (the name in `wrangler.jsonc` must match the dashboard). `workers_dev: false` disables the `*.workers.dev` hostname, so the only way in is the custom domain.
 - **Domain:** `routes: [{ pattern: "get.prabhas.io", custom_domain: true }]`, so Cloudflare creates and manages the DNS record and certificate. No zone setup by hand.
-- **Deploys:** Cloudflare Workers Builds is connected to the repository and runs `wrangler deploy` on every push to `main`. `main` changes only through pull requests that pass `ci / required`, and CI runs `wrangler deploy --dry-run`, so a configuration that wouldn't deploy never reaches `main`.
+- **Deploys:** Cloudflare Workers Builds is connected to the repository and runs `wrangler deploy` on every push to `main`. For other branches it runs `wrangler preview`, which needs the `previews` block in `wrangler.jsonc`; the block is empty because the Worker has no variables or bindings. `main` changes only through pull requests that pass `ci / required`, and CI runs `wrangler deploy --dry-run`, so a configuration that wouldn't deploy never reaches `main`.
 - **Why Cloudflare and not the owner's server:** independence. The server is what moi rebuilds; its installer can't be hosted on it.
 
 ## Testing and CI
