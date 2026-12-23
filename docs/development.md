@@ -35,10 +35,8 @@ npm test               # tests/**/*.test.mjs with node:test; fetch is stubbed, n
 npm run format:check   # prettier
 ```
 
-Every test lives in `tests/`, and `tests/ci.toml` says which CI stage runs it. A new test file must match a stage's `covers`, or CI fails.
-
-Before every push, `.githooks/pre-push` runs the quick checks from `tests/ci.toml` (`[quick]`): prettier and a syntax check. To skip it once, use `git push --no-verify`.
+Every test lives in `tests/` and is found and run by itself; nothing lists it. With [`standards`](https://github.com/prabhask5/standards#on-your-computer) installed, `standards suites` shows what is run, and `standards check` runs the format, the lint and the tests your change can affect, as the pre-push hook does before every push (skip it once with `git push --no-verify`).
 
 ## CI and deploys
 
-Pull requests run the shared pipeline from [prabhask5/standards](https://github.com/prabhask5/standards): `static` (format, syntax, `wrangler deploy --dry-run`) and `unit`. `ci / required` must pass before merging. A merge to `main` is deployed by Cloudflare Workers Builds.
+Pull requests are tested by [prabhask5/standards](https://github.com/prabhask5/standards), which finds this repository's tests: the format, `wrangler deploy --dry-run` and the handler's tests. `ci / required` must pass before merging. A merge to `main` is deployed by Cloudflare Workers Builds.
