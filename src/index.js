@@ -6,6 +6,7 @@ import PAGE from "./page.html";
 const ROUTES = {
   "/moi/install.sh": "https://raw.githubusercontent.com/prabhask5/moi/main/install.sh",
   "/devbox/install.sh": "https://raw.githubusercontent.com/prabhask5/devbox/main/install.sh",
+  "/standards/install.sh": "https://raw.githubusercontent.com/prabhask5/standards/main/install.sh",
 };
 
 const CACHE_SECONDS = 300;

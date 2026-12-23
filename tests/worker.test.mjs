@@ -22,7 +22,7 @@ describe("the index", () => {
     assert.match(res.headers.get("content-type"), /^text\/plain/);
     assert.equal(
       await res.text(),
-      "https://get.prabhas.io/moi/install.sh\nhttps://get.prabhas.io/devbox/install.sh\n",
+      "https://get.prabhas.io/moi/install.sh\nhttps://get.prabhas.io/devbox/install.sh\nhttps://get.prabhas.io/standards/install.sh\n",
     );
   });
 
@@ -60,15 +60,16 @@ describe("scripts", () => {
     ]);
   });
 
-  it("serves devbox's script too", async () => {
-    let asked;
-    globalThis.fetch = async (url) => {
-      asked = url;
-      return new Response("x");
-    };
-    await request("/devbox/install.sh");
-    assert.equal(asked, "https://raw.githubusercontent.com/prabhask5/devbox/main/install.sh");
-  });
+  for (const tool of ["devbox", "standards"])
+    it(`serves ${tool}'s script too`, async () => {
+      let asked;
+      globalThis.fetch = async (url) => {
+        asked = url;
+        return new Response("x");
+      };
+      await request(`/${tool}/install.sh`);
+      assert.equal(asked, `https://raw.githubusercontent.com/prabhask5/${tool}/main/install.sh`);
+    });
 
   it("reports an upstream failure as 502 with its status", async () => {
     globalThis.fetch = async () => new Response("nope", { status: 404 });
