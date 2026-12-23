@@ -5,13 +5,15 @@ The Cloudflare Worker behind **[get.prabhas.io](https://get.prabhas.io)**. It gi
 ```bash
 curl -fsSL https://get.prabhas.io/moi/install.sh | sh
 curl -fsSL https://get.prabhas.io/devbox/install.sh | sh
+curl -fsSL https://get.prabhas.io/standards/install.sh | sh
 ```
 
-| URL                  | Served from                                                                       |
-| -------------------- | --------------------------------------------------------------------------------- |
-| `/moi/install.sh`    | [`prabhask5/moi`](https://github.com/prabhask5/moi), `main/install.sh`            |
-| `/devbox/install.sh` | [`prabhask5/devbox`](https://github.com/prabhask5/devbox), `main/install.sh`      |
-| `/`                  | A page listing the tools for browsers; a plain list of the script URLs for `curl` |
+| URL                     | Served from                                                                        |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `/moi/install.sh`       | [`prabhask5/moi`](https://github.com/prabhask5/moi), `main/install.sh`             |
+| `/devbox/install.sh`    | [`prabhask5/devbox`](https://github.com/prabhask5/devbox), `main/install.sh`       |
+| `/standards/install.sh` | [`prabhask5/standards`](https://github.com/prabhask5/standards), `main/install.sh` |
+| `/`                     | A page listing the tools for browsers; a plain list of the script URLs for `curl`  |
 
 ## How it works
 
