@@ -100,12 +100,7 @@ Piping a URL into `sh` makes this service part of the trust chain, so:
 - `globalThis.fetch` is replaced per test to answer as GitHub would (a script, a 404). The tests check the URL asked for and the `cf` cache options sent.
 - Covered: plain list vs HTML by `Accept`, `Vary`, `HEAD` without a body, proxying with cache headers, both routes' upstream URLs, `502` with the upstream status, `404`, and `405`.
 
-CI is the shared pipeline from [prabhask5/standards](https://github.com/prabhask5/standards) (`tests/ci.toml`):
-
-- `static`: Prettier, a syntax check, `wrangler deploy --dry-run`
-- `unit`: the tests
-
-The pre-push hook runs the quick checks locally.
+CI is [prabhask5/standards](https://github.com/prabhask5/standards), which finds what there is to check by itself: Prettier, `wrangler deploy --dry-run` and the tests. The pre-push hook runs the same checks on a computer that has its command.
 
 ## Limits and future work
 
