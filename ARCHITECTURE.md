@@ -7,6 +7,7 @@
 - [The system at a glance](#the-system-at-a-glance)
 - [The Worker](#the-worker)
 - [The index page](#the-index-page)
+- [The icon](#the-icon)
 - [Caching](#caching)
 - [Security](#security)
 - [Infrastructure and deployment](#infrastructure-and-deployment)
@@ -50,7 +51,7 @@ There is no server, database or state. The Worker is one function, `fetch(reques
 
    Exact matching (not prefixes or patterns) means the Worker can only ever fetch the URLs in this table. A crafted path cannot make it fetch anything else, so it cannot be used as an open proxy.
 
-3. **`/`** is the index (below).
+3. **`/`** is the index and **`/favicon.ico`** the icon (both below).
 4. **A route** is fetched from GitHub with `fetch(upstream, { cf: { cacheTtl: 300, cacheEverything: true } })`, and the body is **streamed** through (`new Response(r.body, …)`), so the Worker never buffers the script in memory.
 5. **Upstream failure.** Anything but a 2xx from GitHub becomes `502 upstream error (<status>)`, which a `curl -f` pipe turns into a failed install instead of running an HTML error page as shell.
 6. **Unknown paths** are `404 not found`.
@@ -66,7 +67,11 @@ Every error body is one plain-text line ending in a newline, so it reads cleanly
 
 Because one URL has two representations, the response carries `Vary: Accept`, so caches keep them apart.
 
-`page.html` is imported as a string (`import PAGE from "./page.html"`): `wrangler.jsonc` declares a `Text` module rule for `**/*.html`, and wrangler bundles the file into the Worker. There's no file system or asset storage at run time.
+`page.html` is imported as a string (`import PAGE from "./page.html"`): `wrangler.jsonc` declares a `Text` module rule for `**/*.html` and `**/*.svg`, and wrangler bundles the files into the Worker. There's no file system or asset storage at run time.
+
+## The icon
+
+`src/favicon.svg` is the only icon, served at `/favicon.ico` as `image/svg+xml`. A script is shown as plain text, which has no way to name an icon, and neither has a 404; for those a browser asks for `/favicon.ico` on its own. Answering there gives the icon to every path, including ones added later, with nothing to do per route. The page at `/` links to the same address, so there is one icon and not two. Browsers go by the content type and not by the `.ico` in the name.
 
 ## Caching
 
@@ -96,11 +101,11 @@ Piping a URL into `sh` makes this service part of the trust chain, so:
 
 ## Testing and CI
 
-`tests/worker.test.mjs` (8 tests, `node:test`) runs the real Worker module in Node. Node 18+ has the same `Request`, `Response` and `fetch` globals as Workers, so the handler runs unchanged:
+`tests/worker.test.mjs` (12 tests, `node:test`) runs the real Worker module in Node. Node 18+ has the same `Request`, `Response` and `fetch` globals as Workers, so the handler runs unchanged:
 
-- `tests/html-loader.mjs` is a Node module loader hook (`module.register`) that imports `.html` files as text, reproducing wrangler's `Text` rule.
+- `tests/html-loader.mjs` is a Node module loader hook (`module.register`) that imports `.html` and `.svg` files as text, reproducing wrangler's `Text` rule.
 - `globalThis.fetch` is replaced per test to answer as GitHub would (a script, a 404). The tests check the URL asked for and the `cf` cache options sent.
-- Covered: plain list vs HTML by `Accept`, `Vary`, `HEAD` without a body, proxying with cache headers, both routes' upstream URLs, `502` with the upstream status, `404`, and `405`.
+- Covered: plain list vs HTML by `Accept`, `Vary`, `HEAD` without a body, the icon and the page's link to it, proxying with cache headers, both routes' upstream URLs, `502` with the upstream status, `404`, and `405`.
 
 CI is [prabhask5/standards](https://github.com/prabhask5/standards), which finds what there is to check by itself: Prettier, `wrangler deploy --dry-run` and the tests. The pre-push hook runs the same checks on a computer that has its command.
 

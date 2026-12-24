@@ -1,6 +1,7 @@
 // get.prabhas.io — serves install scripts straight from their public GitHub repos.
 // To add a tool: add one line to ROUTES, push to main, Cloudflare redeploys.
 
+import FAVICON from "./favicon.svg";
 import PAGE from "./page.html";
 
 const ROUTES = {
@@ -39,6 +40,17 @@ export default {
             .join("\n") + "\n";
       return new Response(req.method === "HEAD" ? null : body, { headers });
     }
+
+    // Browsers ask for this path on their own for anything that names no icon, which a script shown
+    // as plain text never can. So one answer here gives every path, present and future, the icon.
+    if (pathname === "/favicon.ico")
+      return new Response(req.method === "HEAD" ? null : FAVICON, {
+        headers: {
+          "content-type": "image/svg+xml",
+          "cache-control": `public, max-age=${CACHE_SECONDS}`,
+          "x-content-type-options": "nosniff",
+        },
+      });
 
     const upstream = ROUTES[pathname];
     if (!upstream) return text("not found\n", 404);

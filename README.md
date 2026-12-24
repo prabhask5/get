@@ -14,6 +14,7 @@ curl -fsSL https://get.prabhas.io/standards/install.sh | sh
 | `/devbox/install.sh`    | [`prabhask5/devbox`](https://github.com/prabhask5/devbox), `main/install.sh`       |
 | `/standards/install.sh` | [`prabhask5/standards`](https://github.com/prabhask5/standards), `main/install.sh` |
 | `/`                     | A page listing the tools for browsers; a plain list of the script URLs for `curl`  |
+| `/favicon.ico`          | The icon browsers show for every path, from `src/favicon.svg`                      |
 
 ## How it works
 

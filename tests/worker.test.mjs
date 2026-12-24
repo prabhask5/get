@@ -1,5 +1,5 @@
-// The Worker's request handling, run in Node with fetch replaced. src/page.html is imported as
-// text, as wrangler's "Text" rule does (tests/html-loader.mjs).
+// The Worker's request handling, run in Node with fetch replaced. src/page.html and src/favicon.svg
+// are imported as text, as wrangler's "Text" rule does (tests/html-loader.mjs).
 import { register } from "node:module";
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
@@ -76,6 +76,29 @@ describe("scripts", () => {
     const res = await request("/moi/install.sh");
     assert.equal(res.status, 502);
     assert.equal(await res.text(), "upstream error (404)\n");
+  });
+});
+
+describe("the icon", () => {
+  it("is served where browsers look for a page that names none, such as a script", async () => {
+    const res = await request("/favicon.ico");
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("content-type"), "image/svg+xml");
+    assert.equal(res.headers.get("cache-control"), "public, max-age=300");
+    assert.match(await res.text(), /^<svg /);
+  });
+
+  it("is the one the page uses", async () => {
+    const res = await request("/", { headers: { accept: "text/html" } });
+    assert.deepEqual((await res.text()).match(/<link rel="icon"[^>]*>/g), [
+      '<link rel="icon" href="/favicon.ico" type="image/svg+xml">',
+    ]);
+  });
+
+  it("answers HEAD without a body", async () => {
+    const res = await request("/favicon.ico", { method: "HEAD" });
+    assert.equal(res.status, 200);
+    assert.equal(await res.text(), "");
   });
 });
 
