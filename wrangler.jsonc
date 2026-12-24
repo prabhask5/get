@@ -4,8 +4,8 @@
   "main": "src/index.js",
   "compatibility_date": "2025-11-01",
   "workers_dev": false,
-  // Lets src/index.js import src/page.html as a string.
-  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": false }],
+  // Lets src/index.js import src/page.html and src/favicon.svg as strings.
+  "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.svg"], "fallthrough": false }],
   "routes": [{ "pattern": "get.prabhas.io", "custom_domain": true }],
   // Workers Builds runs `wrangler preview` for pull requests, which refuses to run without this block.
   "previews": {},
