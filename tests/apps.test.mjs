@@ -106,7 +106,6 @@ const app = (more = {}) => ({
   name: "Notes",
   commit: "a".repeat(40),
   notes: [{ text: "One" }],
-  icon: Buffer.from("PNG").toString("base64"),
   ...more,
 });
 const ipa = randomBytes(2_500_000);
@@ -252,6 +251,24 @@ describe("an app, from its first build to the Home Screen", () => {
       ).status,
       200,
     );
+  });
+
+  it("shows the icon main has", async () => {
+    const png = (word) => Buffer.concat([Buffer.from([137, 80, 78, 71]), Buffer.from(word)]);
+    const send = (body, by, more = "") =>
+      ask(`/ci/icon/notes${more}`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${by}` },
+        body,
+      });
+    assert.equal((await send(Buffer.from("<svg>"), pipeline())).status, 400);
+    await send(png("evil"), pipeline({ repository: "alex/other", repository_id: "8" }));
+    assert.equal((await notes()).icon, null);
+    await send(png("main"), pipeline());
+    await send(png("pull"), pipeline(), "?pull=4");
+    const icon = await ask((await notes()).icon, { headers: me() });
+    assert.equal(icon.headers.get("content-type"), "image/png");
+    assert.ok(png("main").equals(Buffer.from(await icon.arrayBuffer())));
   });
 
   it("gives signing what is due, whole", async () => {
@@ -424,6 +441,17 @@ describe("an app, from its first build to the Home Screen", () => {
       await ask("/ci/work", { headers: { authorization: `Bearer ${signing()}` } })
     ).json();
     assert.deepEqual(left.wanted, [{ app: "notes", back: "1.0.0" }]);
+    // The dashboard knows an app by its number, because its run can be read by everybody.
+    const want = (body) =>
+      ask("/ci/want", {
+        method: "POST",
+        headers: { authorization: `Bearer ${signing()}` },
+        body: JSON.stringify(body),
+      });
+    await want({ number: 1, pull: 4 });
+    assert.equal((await want({ number: 9, pull: 4 })).status, 200);
+    assert.equal((await notes()).previews[0].making.word, "waiting");
+    await tell({ unwanted: { app: "notes", what: { pull: 4 } }, made: { app: "notes", pull: 4 } });
   });
 
   it("puts one preview in the place of another", async () => {

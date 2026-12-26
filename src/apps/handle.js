@@ -333,12 +333,25 @@ async function runs(request, env, store, url, [what, more]) {
       ),
     );
   }
+  if (what === "icon" && request.method === "POST" && ID.test(more ?? "")) {
+    const bytes = await request.arrayBuffer();
+    const png = new Uint8Array(bytes.slice(0, 4)).join() === "137,80,78,71";
+    if (!png || bytes.byteLength > 300_000) return text("not an icon\n", 400);
+    await store.picture(more, Number(by.said.repository_id), url.searchParams.has("pull"), bytes);
+    return json({});
+  }
   if (by.is !== "signing") return text("not allowed\n", 403);
   if (what === "work" && request.method === "GET") return json(await store.work());
   if (what === "file" && request.method === "GET")
     return store.fetch(`https://store/file?file=${encodeURIComponent(more ?? "")}`);
   if (request.method !== "POST") return text("not found\n", 404);
   if (what === "number") return json({ build: await store.number((await request.json()).app) });
+  if (what === "want") {
+    const said = await request.json();
+    const app = (await store.work()).apps.find((a) => a.number === said.number);
+    if (app) await store.want(app.id, said.pull ? { pull: said.pull } : { back: said.back });
+    return json({});
+  }
   if (what === "told") {
     const said = await request.json();
     await store.told(said);

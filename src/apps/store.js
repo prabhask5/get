@@ -541,15 +541,8 @@ export class Apps extends DurableObject {
       );
     }
     this.sql.exec("update apps set repo = ?, ended = 0 where id = ?", repository.name, about.app);
-    if (about.icon && (!app?.icon_at || !about.pull))
-      this.sql.exec(
-        "update apps set icon = ?, icon_at = ?, name = ? where id = ?",
-        unpack(about.icon),
-        Date.now(),
-        about.name,
-        about.app,
-      );
     const pull = about.pull ?? 0;
+    if (!pull) this.sql.exec("update apps set name = ? where id = ?", about.name, about.app);
     for (const old of this.all(
       "select file from built where app = ? and pull = ? and (pull > 0 or commit_ = ?)",
       about.app,
@@ -590,6 +583,14 @@ export class Apps extends DurableObject {
     return { file, size, sha };
   }
 
+  /** The picture of its icon: main's, or a pull request's while there is no other. */
+  picture(id, repository, pull, bytes) {
+    const app = this.one("select repo_id, icon_at from apps where id = ?", id);
+    if (app?.repo_id !== repository || (pull && app.icon_at)) return;
+    this.sql.exec("update apps set icon = ?, icon_at = ? where id = ?", bytes, Date.now(), id);
+    this.tell();
+  }
+
   /** All that signing has to know to see what is due. */
   work() {
     return {
@@ -607,9 +608,9 @@ export class Apps extends DurableObject {
           a.id,
         ).map((b) => ({ ...b, notes: JSON.parse(b.notes) })),
         versions: this.all(
-          "select version, build, commit_ as 'commit', at, ends, file, gone, notes, (select sha from files where files.file = versions.file) as sha from versions where app = ?",
+          "select version, build, commit_ as 'commit', at, ends, file, gone, notes, phones, (select sha from files where files.file = versions.file) as sha from versions where app = ?",
           a.id,
-        ).map((v) => ({ ...v, notes: JSON.parse(v.notes) })),
+        ).map((v) => ({ ...v, notes: JSON.parse(v.notes), phones: JSON.parse(v.phones) })),
         previews: this.all(
           "select pull, state, build, ends, commit_ as 'commit', signed_commit as signed, file from previews where app = ?",
           a.id,
@@ -841,5 +842,3 @@ export function order(a, b) {
 
 /** To the end, for nothing: who is still sending hears no answer. */
 const read = (stream) => stream.pipeTo(new WritableStream());
-
-const unpack = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0)).buffer;
