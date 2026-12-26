@@ -2,7 +2,10 @@
 // To add a tool: add one line to ROUTES, push to main, Cloudflare redeploys.
 
 import FAVICON from "./favicon.svg";
+import { apps, isApps } from "./apps/handle.js";
 import PAGE from "./page.html";
+
+export { Apps } from "./apps/store.js";
 
 const ROUTES = {
   "/moi/install.sh": "https://raw.githubusercontent.com/prabhask5/moi/main/install.sh",
@@ -19,7 +22,8 @@ const text = (body, status = 200) =>
   });
 
 export default {
-  async fetch(req) {
+  async fetch(req, env) {
+    if (isApps(new URL(req.url).pathname)) return apps(req, env);
     if (req.method !== "GET" && req.method !== "HEAD") return text("method not allowed\n", 405);
 
     const { pathname } = new URL(req.url);
