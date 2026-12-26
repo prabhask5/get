@@ -577,6 +577,19 @@ describe("an app, from its first build to the Home Screen", () => {
     assert.equal(heard.boards.length, had + 1);
   });
 
+  it("tells it later when the dashboard did not answer", async () => {
+    heard.down = true;
+    const [boards, words] = [heard.boards.length, heard.words.length];
+    await tell({ apple: { membership: "2027-12-26" } });
+    for (let i = 0; i < 100 && heard.words.length === words; i++)
+      await new Promise((done) => setTimeout(done, 50));
+    assert.deepEqual([heard.words.length, heard.boards.length], [words + 1, boards]);
+    await tell({ apple: { membership: "2027-12-27" } }); // not at once again
+    await new Promise((done) => setTimeout(done, 1500));
+    assert.equal(heard.words.length, words + 1);
+    heard.down = false;
+  });
+
   it("withdraws a version, and its page offers the one before", async () => {
     const gone = JSON.stringify({ number: 1, gone: "1.22.0" });
     const headers = { authorization: `Bearer ${signing()}` };

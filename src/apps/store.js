@@ -365,10 +365,14 @@ export class Apps extends DurableObject {
     };
   }
 
-  /** What changed is told within a second or so, several changes at once. */
+  /** What changed is told within a second or so, several changes at once. While the dashboard does not answer, a
+   *  change has it asked again at once, but not more than every minute. */
   async report() {
-    if (!this.env.DASHBOARD || this.own("due")) return;
-    this.own("due", { at: Date.now() + REPORT_MS, tries: 0 });
+    if (!this.env.DASHBOARD) return;
+    const due = this.own("due");
+    const now = Date.now();
+    if (due && (due.at < now + REPORT_MS || now - (due.asked ?? 0) < MINUTE)) return;
+    this.own("due", { at: now + REPORT_MS, tries: due?.tries ?? 0 });
     await this.later(REPORT_MS);
   }
 
@@ -385,7 +389,7 @@ export class Apps extends DurableObject {
     } catch (error) {
       console.log(`the dashboard did not take it: ${error}`);
       const wait = AGAIN_MINUTES[Math.min(due.tries, AGAIN_MINUTES.length - 1)] * MINUTE;
-      this.own("due", { at: Date.now() + wait, tries: due.tries + 1 });
+      this.own("due", { at: Date.now() + wait, tries: due.tries + 1, asked: Date.now() });
       await this.later(wait);
     }
   }
