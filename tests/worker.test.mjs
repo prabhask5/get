@@ -1,10 +1,10 @@
 // The Worker's request handling, run in Node with fetch replaced. src/page.html and src/favicon.svg
-// are imported as text, as wrangler's "Text" rule does (tests/html-loader.mjs).
+// are imported as text, as wrangler's "Text" rule does (tests/support/html-loader.mjs).
 import { register } from "node:module";
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 
-register("./html-loader.mjs", import.meta.url);
+register("./support/html-loader.mjs", import.meta.url);
 const { default: worker } = await import("../src/index.js");
 
 const realFetch = globalThis.fetch;

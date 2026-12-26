@@ -4,9 +4,28 @@
   "main": "src/index.js",
   "compatibility_date": "2025-11-01",
   "workers_dev": false,
-  // Lets src/index.js import src/page.html and src/favicon.svg as strings.
-  "rules": [{ "type": "Text", "globs": ["**/*.html", "**/*.svg"], "fallthrough": false }],
+  // Lets the Worker import its pages as strings.
+  "rules": [
+    {
+      "type": "Text",
+      "globs": ["**/*.html", "**/*.svg", "**/page/*.css", "**/page/*.js"],
+      "fallthrough": false,
+    },
+  ],
   "routes": [{ "pattern": "get.prabhas.io", "custom_domain": true }],
+  // The apps (src/apps): one object holds the files, the versions and the iPhones, and tells every open page.
+  "durable_objects": { "bindings": [{ "name": "APPS", "class_name": "Apps" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Apps"] }],
+  // Starts the signing at standards when something is wanted (webhook/worker.js there).
+  "services": [{ "binding": "SIGNING", "service": "standards-webhook", "entrypoint": "Signing" }],
+  // Whose runs may hand over an app. Who the owner is (ACCESS_TEAM, ACCESS_AUD) are secrets that
+  // `standards iphone setup` stores; without them the page says that it is not set up yet.
+  // The dashboard is told what there is, with a word this page signs.
+  "vars": {
+    "STANDARDS": "prabhask5/standards",
+    "PAGE": "https://get.prabhas.io",
+    "DASHBOARD": "https://ci.prabhas.io",
+  },
   // Workers Builds runs `wrangler preview` for pull requests, which refuses to run without this block.
   "previews": {},
 }
