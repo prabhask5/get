@@ -8,7 +8,7 @@
 | ---- | ------------------------------ | ------------------- |
 | Node | 24 (`.node-version`), 22 works | wrangler, the tests |
 
-No local infrastructure is needed: the Worker only calls GitHub.
+No local infrastructure is needed: wrangler runs the Worker, its Durable Object included.
 
 ## Setup
 
@@ -26,12 +26,14 @@ curl localhost:8787/                    # the plain list
 curl localhost:8787/moi/install.sh      # proxied from GitHub
 ```
 
+`http://localhost:8787/apps/demo` is the apps' page on invented apps; `?still&s=<state>#<state>` opens it at one of `SCENES` (`src/apps/page/demo.js`) with nothing moving, for a picture. The page itself needs the sign-in: `tests/apps.test.mjs` runs the Worker in workerd with signatures of its own.
+
 `wrangler dev` may ask you to log in to Cloudflare once; it doesn't need your account to run locally.
 
 ## Tests
 
 ```bash
-npm test               # tests/**/*.test.mjs with node:test; fetch is stubbed, no network
+npm test               # tests/**/*.test.mjs with node:test; no network
 npm run format:check   # prettier
 ```
 

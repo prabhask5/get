@@ -705,6 +705,7 @@ export class Apps extends DurableObject {
     this.own("reported", null);
     await this.report();
     return {
+      apple: this.own("apple") ?? {},
       phones: this.all("select id, udid, name, state from phones"),
       wanted: this.all("select * from wanted").map((w) => ({ app: w.app, ...JSON.parse(w.what) })),
       apps: this.all("select * from apps").map((a) => ({

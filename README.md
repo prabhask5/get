@@ -15,6 +15,7 @@ curl -fsSL https://get.prabhas.io/standards/install.sh | sh
 | `/standards/install.sh` | [`prabhask5/standards`](https://github.com/prabhask5/standards), `main/install.sh` |
 | `/`                     | A page listing the tools for browsers; a plain list of the script URLs for `curl`  |
 | `/favicon.ico`          | The icon browsers show for every path, from `src/favicon.svg`                      |
+| `/apps`                 | The owner's own iPhone apps, installed without the App Store ([below](#the-apps))  |
 
 ## How it works
 
@@ -22,6 +23,17 @@ curl -fsSL https://get.prabhas.io/standards/install.sh | sh
 - It runs on Cloudflare rather than on the server the tools manage. moi's installer is what you use to rebuild that server, so it has to work while the server is down.
 - `/` negotiates content: a request that accepts `text/html` gets `src/page.html`; anything else gets the URLs, one per line.
 - Unknown paths are `404`, a failing upstream is `502` with GitHub's status, and only `GET` and `HEAD` are allowed.
+
+## The apps
+
+**[get.prabhas.io/apps](https://get.prabhas.io/apps/demo)** is where the owner's iPhone apps are installed from. The link is its demo, on invented apps, open to everybody; the page itself asks for a sign-in.
+
+- It lists every app of every repository that has one, by itself: an app is there from its first pull request. [standards](https://github.com/prabhask5/standards/blob/main/docs/iphone.md) builds, tests and signs them, and hands them over.
+- On an iPhone it installs, says how far it is while it does, and knows which version is there. It offers newer versions, a preview of a pull request, an earlier version, and a new signature before the old one ends.
+- An iPhone is added on the page: it downloads a profile from Apple's own mechanism that tells the page the iPhone's ID, once.
+- It tells the [standards dashboard](https://github.com/prabhask5/standards/blob/main/docs/dashboard.md) what there is, which shows it and pushes.
+
+`standards iphone setup` puts the sign-in in front of it and stores what the page needs to check it. Until then there is only the demo.
 
 ## Adding a tool
 
