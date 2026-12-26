@@ -542,6 +542,8 @@ describe("an app, from its first build to the Home Screen", () => {
       ],
     );
     assert.deepEqual([board.phones[0].name, "udid" in board.phones[0]], ["iPhone 18 Pro", false]);
+    for (let i = 0; i < 100 && !heard.icons.length; i++) // it asks for them once it has the rest
+      await new Promise((done) => setTimeout(done, 50));
     assert.equal(heard.icons[0][0], "notes");
     assert.deepEqual([...heard.icons[0][1].subarray(1, 4)], [80, 78, 71]);
 
