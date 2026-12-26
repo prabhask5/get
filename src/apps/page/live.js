@@ -37,14 +37,21 @@ function route() {
   return app ? { at: pull ? "pull" : "app", app, pull: Number(pull) || 0 } : { at: "list" };
 }
 
-let place = () => ({
-  state,
-  route: asked && route().at === "list" ? { at: "adding" } : route(),
-  device: device(),
-});
+const place = () =>
+  kind === "setup"
+    ? {
+        state: { now: Date.now(), phone: null, phones: [], apps: [] },
+        route: { at: "setup" },
+        device: device(),
+      }
+    : {
+        state,
+        route: asked && route().at === "list" ? { at: "adding" } : route(),
+        device: device(),
+      };
 
 /** Draws the page. `how`: "print" from the top, line after line; "change" only the lines that are not the same. */
-export function draw(how = "print") {
+function draw(how = "print") {
   const { state: s, route: r, device: d } = place();
   const { title, kind: layout, body } = view(s, r, d);
   document.title = title;
@@ -113,7 +120,7 @@ async function send(path, body) {
   return res.ok ? res.json() : null;
 }
 
-export const acts = {
+const acts = {
   async install(app, pull) {
     const got = await send("install", { app, pull: Number(pull) || 0 });
     if (got?.link) location.href = got.link;
@@ -134,8 +141,8 @@ export const acts = {
   },
   another: () => go("/apps/add"),
   again: () => location.reload(),
-  "ask-back": (app, version, of = state) => cover(goBack(of, app, version)),
-  "ask-remove": (phone, of = state) => cover(removal(of, phone)),
+  "ask-back": (app, version) => cover(goBack(state, app, version)),
+  "ask-remove": (phone) => cover(removal(state, phone)),
   close: () => cover(null),
 };
 
@@ -242,12 +249,5 @@ setInterval(() => {
   draw("change");
 }, 30_000);
 
-if (kind === "demo") place = begin({ draw, cover, acts });
-else if (kind === "setup")
-  place = () => ({
-    state: { now: Date.now(), phone: null, phones: [], apps: [] },
-    route: { at: "setup" },
-    device: { ...device(), is: "setup" },
-  });
 draw();
 listen();

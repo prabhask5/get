@@ -155,12 +155,12 @@ const signed = (more = {}) => ({
 });
 
 describe("who may do what", () => {
-  it("shows a stranger the demo and nothing else", async () => {
-    assert.equal((await ask("/apps/demo")).status, 200);
+  it("shows a stranger nothing", async () => {
     for (const path of [
       "/apps",
       "/apps/state",
       "/apps/notes",
+      "/apps/demo",
       "/apps/icon/notes",
       "/apps/profile",
       "/apps/live",
@@ -173,16 +173,10 @@ describe("who may do what", () => {
   });
 
   it("puts all the page's code together so that it runs", async () => {
-    for (const [path, headers] of [
-      ["/apps/demo", {}],
-      ["/apps", me()],
-    ]) {
-      const page = await (await ask(path, { headers })).text();
-      const code = /<script type="module"[^>]*>([\s\S]*)<\/script>/.exec(page)[1];
-      assert.doesNotThrow(() => new Function(code), path);
-      assert.equal(page.includes("const SCENES"), path === "/apps/demo");
-      assert.ok(gzipSync(page).length < 60_000);
-    }
+    const page = await (await ask("/apps", { headers: me() })).text();
+    const code = /<script type="module"[^>]*>([\s\S]*)<\/script>/.exec(page)[1];
+    assert.doesNotThrow(() => new Function(code));
+    assert.ok(gzipSync(page).length < 60_000);
   });
 
   it("believes no token that is not signed for it", async () => {

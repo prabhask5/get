@@ -97,7 +97,7 @@ the dashboard ◀──what there is──────── └─────�
 
 **An app is there because a run says so.** There is no list. The first one that hands over an app with an ID ties it to its repository, by the repository's number.
 
-**The page** (`src/apps/page/`) is one document of 20 KB with nothing to load. `view.js` makes it out of the state, without asking anything; `live.js` listens on a WebSocket and changes only what is another one than before; `demo.js` gives the same page invented states, for `/apps/demo`. So what the demo shows is what the page is.
+**The page** (`src/apps/page/`) is one document of 20 KB with nothing to load. `view.js` makes it out of the state, without asking anything; `live.js` listens on a WebSocket and changes only what is another one than before.
 
 **Installing** is Apple's `itms-services` link to a property list, and iOS fetches that and the app without any cookie. So a press makes an address with a secret in it that is good for ten minutes, for one build. iOS says nothing about how it goes. What the page shows comes from what is known: the bytes it took, and the app itself, which says when it is opened which version it is (`/u`). An iPhone that never asked for the file after two minutes has not understood the link, and the page says so.
 
@@ -107,7 +107,6 @@ the dashboard ◀──what there is──────── └─────�
 
 | Path                    | Who                                                             | How it is known                                                                                                              |
 | ----------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `/apps/demo`            | Everybody                                                       |                                                                                                                              |
 | `/apps…`                | The owner                                                       | Cloudflare Access in front, and its token checked here again, so that a sign-in that was taken away by mistake opens nothing |
 | `/i/<link>/…`           | iOS                                                             | The link                                                                                                                     |
 | `/u/<app>`              | An app                                                          | The key signed into that build. Only its hash is kept                                                                        |
@@ -136,7 +135,7 @@ Piping a URL into `sh` makes this service part of the trust chain, so:
 
 - **Hosting:** a Cloudflare Worker named `get` (the name in `wrangler.jsonc` must match the dashboard). `workers_dev: false` disables the `*.workers.dev` hostname, so the only way in is the custom domain.
 - **Domain:** `routes: [{ pattern: "get.prabhas.io", custom_domain: true }]`, so Cloudflare creates and manages the DNS record and certificate. No zone setup by hand.
-- **Deploys:** Cloudflare Workers Builds is connected to the repository and runs `wrangler deploy` on every push to `main`. For other branches it runs `wrangler preview`, which needs the `previews` block in `wrangler.jsonc`; the block is empty: a preview has the scripts and the demo, and no apps. `main` changes only through pull requests that pass `ci / required`, and CI runs `wrangler deploy --dry-run`, so a configuration that wouldn't deploy never reaches `main`.
+- **Deploys:** Cloudflare Workers Builds is connected to the repository and runs `wrangler deploy` on every push to `main`. For other branches it runs `wrangler preview`, which needs the `previews` block in `wrangler.jsonc`; the block is empty: a preview has the scripts, and no apps. `main` changes only through pull requests that pass `ci / required`, and CI runs `wrangler deploy --dry-run`, so a configuration that wouldn't deploy never reaches `main`.
 - **Why Cloudflare and not the owner's server:** independence. The server is what moi rebuilds; its installer can't be hosted on it.
 
 ## Testing and CI
@@ -147,7 +146,7 @@ Piping a URL into `sh` makes this service part of the trust chain, so:
 - `globalThis.fetch` is replaced per test to answer as GitHub would (a script, a 404). The tests check the URL asked for and the `cf` cache options sent.
 - Covered: plain list vs HTML by `Accept`, `Vary`, `HEAD` without a body, the icon and the page's link to it, proxying with cache headers, both routes' upstream URLs, `502` with the upstream status, `404`, and `405`.
 
-`tests/apps.test.mjs` runs the whole Worker in workerd (wrangler's test harness), with signatures of its own in place of GitHub's and Cloudflare's and a dashboard that listens: an app is built, signed, installed by an iPhone that is added, opened, renewed and withdrawn. `tests/view.test.mjs` holds what the page says of each state, and that every state of the demo has a page.
+`tests/apps.test.mjs` runs the whole Worker in workerd (wrangler's test harness), with signatures of its own in place of GitHub's and Cloudflare's and a dashboard that listens: an app is built, signed, installed by an iPhone that is added, opened, renewed and withdrawn. `tests/view.test.mjs` holds what the page says of each state.
 
 CI is [prabhask5/standards](https://github.com/prabhask5/standards), which finds what there is to check by itself: Prettier, `wrangler deploy --dry-run` and the tests. The pre-push hook runs the same checks on a computer that has its command.
 

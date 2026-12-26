@@ -1,7 +1,6 @@
-// What the page shows, as text made from what is known: no network, no clock of its own, nothing remembered. The
-// live page and the demo both show through here, so the demo is always what the page is.
+// What the page shows, as text made from what is known: no network, no clock of its own, nothing remembered.
 
-export const DAY = 86_400_000;
+const DAY = 86_400_000;
 export const SOON = 45; // days before the end from which the new signature is offered
 
 class Markup {
@@ -22,7 +21,7 @@ const say = (v) =>
         ? ""
         : String(v).replace(/[&<>"']/g, (c) => chars[c]);
 /** Markup in which everything put in is text, unless it is markup itself. */
-export const html = (parts, ...values) =>
+const html = (parts, ...values) =>
   new Markup(parts.reduce((all, part, i) => all + say(values[i - 1]) + part));
 
 const RETURN = html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v7a3 3 0 0 1-3 3H5m5-5-5 5 5 5"/></svg>`;
@@ -463,8 +462,8 @@ export function view(state, route, device) {
     return plain(
       "/apps",
       "Not set up yet",
-      html`Your own iPhone apps, installed from here without the App Store. <code>standards iphone setup</code> gets it ready; the demo shows how it looks.`,
-      command("see the demo", { href: "/apps/demo" }),
+      html`Your own iPhone apps, installed from here without the App Store. <code>standards iphone setup</code> gets it ready.`,
+      "",
     );
   if (!device.online)
     return plain(

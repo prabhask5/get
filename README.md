@@ -26,14 +26,14 @@ curl -fsSL https://get.prabhas.io/standards/install.sh | sh
 
 ## The apps
 
-**[get.prabhas.io/apps](https://get.prabhas.io/apps/demo)** is where the owner's iPhone apps are installed from. The link is its demo, on invented apps, open to everybody; the page itself asks for a sign-in.
+**get.prabhas.io/apps** is where the owner's iPhone apps are installed from. It asks for a sign-in.
 
 - It lists every app of every repository that has one, by itself: an app is there from its first pull request. [standards](https://github.com/prabhask5/standards/blob/main/docs/iphone.md) builds, tests and signs them, and hands them over.
 - On an iPhone it installs, says how far it is while it does, and knows which version is there. It offers newer versions, a preview of a pull request, an earlier version, and a new signature before the old one ends.
 - An iPhone is added on the page: it downloads a profile from Apple's own mechanism that tells the page the iPhone's ID, once.
 - It tells the [standards dashboard](https://github.com/prabhask5/standards/blob/main/docs/dashboard.md) what there is, which shows it and pushes.
 
-`standards iphone setup` puts the sign-in in front of it and stores what the page needs to check it. Until then there is only the demo.
+`standards iphone setup` puts the sign-in in front of it and stores what the page needs to check it. Until then it says that it is not set up yet.
 
 ## Adding a tool
 

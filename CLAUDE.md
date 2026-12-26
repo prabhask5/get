@@ -4,22 +4,21 @@ A Cloudflare Worker (`src/index.js`) that serves install scripts from GitHub at 
 
 ## Layout
 
-| Path              | What                                                                                                                                                                        |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/index.js`    | The whole Worker: `ROUTES` (path → raw GitHub URL), the index, the proxy                                                                                                    |
-| `src/apps/`       | The iPhone apps: `handle.js` (every address), `store.js` (the Durable Object: apps, files, iPhones, who looks), `proof.js` (who is asking), `page/` (the page and its demo) |
-| `src/page.html`   | The page at `/` for browsers, imported as text (the `Text` rule in `wrangler.jsonc`)                                                                                        |
-| `src/favicon.svg` | The icon, served at `/favicon.ico` for every path; imported as text too                                                                                                     |
-| `wrangler.jsonc`  | Worker name (must match the dashboard), custom domain, module rules                                                                                                         |
-| `tests/`          | `node:test` tests of the handler with `fetch` stubbed; `html-loader.mjs` imports `.html` and `.svg` like wrangler                                                           |
+| Path              | What                                                                                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/index.js`    | The whole Worker: `ROUTES` (path → raw GitHub URL), the index, the proxy                                                                                       |
+| `src/apps/`       | The iPhone apps: `handle.js` (every address), `store.js` (the Durable Object: apps, files, iPhones, who looks), `proof.js` (who is asking), `page/` (the page) |
+| `src/page.html`   | The page at `/` for browsers, imported as text (the `Text` rule in `wrangler.jsonc`)                                                                           |
+| `src/favicon.svg` | The icon, served at `/favicon.ico` for every path; imported as text too                                                                                        |
+| `wrangler.jsonc`  | Worker name (must match the dashboard), custom domain, module rules                                                                                            |
+| `tests/`          | `node:test` tests of the handler with `fetch` stubbed; `html-loader.mjs` imports `.html` and `.svg` like wrangler                                              |
 
 ## Rules
 
 - **Never copy a script into this repository.** The point is that a tool's `install.sh` has one home, its own repository. A route maps a path to that file on `main`.
 - **Keep the URLs stable.** Install commands are pasted in READMEs and people's notes. Never rename or remove a route; add new ones.
-- **No app is named here.** Any repository can have one; the page lists what standards hands over. The names in the demo and the tests are invented.
-- **`/apps/demo` shows every state** (`src/apps/page/demo.js`): a new one is a step of it in the same pull request. The page and the demo are one program, `view.js`.
-- **Nothing under `/apps` answers without the sign-in** but the demo, and the Worker checks it itself; `/i` and `/u` prove themselves with a link or a key, `/ci` with GitHub's word.
+- **No app is named here.** Any repository can have one; the page lists what standards hands over. The names in the tests are invented.
+- **Nothing under `/apps` answers without the sign-in**, and the Worker checks it itself; `/i` and `/u` prove themselves with a link or a key, `/ci` with GitHub's word.
 - **A table only grows** (`TABLES` in `store.js`): the live object has the ones before. A new column needs an `alter table` that can run twice.
 - **No dependencies at runtime.** The Worker uses only the platform (`fetch`, `Response`). `wrangler` and `prettier` are dev tools.
 - Every response of the tools is `text/plain` except the page and the icon; `x-content-type-options: nosniff` everywhere, so a browser never runs a script it was shown.

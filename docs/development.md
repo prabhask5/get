@@ -26,7 +26,7 @@ curl localhost:8787/                    # the plain list
 curl localhost:8787/moi/install.sh      # proxied from GitHub
 ```
 
-`http://localhost:8787/apps/demo` is the apps' page on invented apps; `?still&s=<state>#<state>` opens it at one of `SCENES` (`src/apps/page/demo.js`) with nothing moving, for a picture. The page itself needs the sign-in: `tests/apps.test.mjs` runs the Worker in workerd with signatures of its own.
+The apps' page (`/apps`) needs the sign-in: `tests/apps.test.mjs` runs the Worker in workerd with signatures of its own, and `tests/view.test.mjs` shows the page every state it can be in.
 
 `wrangler dev` may ask you to log in to Cloudflare once; it doesn't need your account to run locally.
 

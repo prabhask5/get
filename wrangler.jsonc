@@ -19,7 +19,7 @@
   // Starts the signing at standards when something is wanted (webhook/worker.js there).
   "services": [{ "binding": "SIGNING", "service": "standards-webhook", "entrypoint": "Signing" }],
   // Whose runs may hand over an app. Who the owner is (ACCESS_TEAM, ACCESS_AUD) are secrets that
-  // `standards iphone setup` stores; without them there is only the demo.
+  // `standards iphone setup` stores; without them the page says that it is not set up yet.
   // The dashboard is told what there is, with a word this page signs.
   "vars": {
     "STANDARDS": "prabhask5/standards",

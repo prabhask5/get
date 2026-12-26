@@ -16,7 +16,7 @@
   --sans: ui-sans-serif, -apple-system, "Inter", "Segoe UI", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not(.day) {
+  :root {
     --bg: #121110;
     --fg: #ecebe7;
     --muted: #9a968d;
@@ -30,20 +30,6 @@
     --fill: #5a2f12;
     --shade: rgba(0, 0, 0, 0.6);
   }
-}
-:root.night {
-  --bg: #121110;
-  --fg: #ecebe7;
-  --muted: #9a968d;
-  --line: #2a2825;
-  --code: #1c1a18;
-  --accent: #fb923c;
-  --on: #1c1008;
-  --ok: #4ade80;
-  --warn: #fbbf24;
-  --bad: #f87171;
-  --fill: #5a2f12;
-  --shade: rgba(0, 0, 0, 0.6);
 }
 * {
   box-sizing: border-box;
@@ -513,151 +499,6 @@ a.cmd:active {
 ::view-transition-new(root) {
   animation: none;
 }
-/* In the demo alone: what iOS shows, and the list of every state. */
-.dim.ios {
-  display: grid;
-  place-items: center;
-}
-.alert {
-  width: 17.9rem;
-  background: color-mix(in srgb, var(--bg) 96%, #fff);
-  border-radius: 30px;
-  padding: 1.4rem 1.25rem 1rem;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-  font-size: 1.06rem;
-  line-height: 1.32;
-}
-.alert p {
-  font-weight: 600;
-  margin-bottom: 1.1rem;
-}
-.alert div {
-  display: flex;
-  gap: 0.6rem;
-}
-.alert button {
-  flex: 1;
-  height: 2.9rem;
-  border-radius: 1.45rem;
-  background: color-mix(in srgb, var(--fg) 9%, transparent);
-  text-align: center;
-  font-weight: 600;
-  font-size: 1rem;
-}
-.alert button.go {
-  background: #0a6fe8;
-  color: #fff;
-}
-.home {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  padding: 5.75rem 1.6rem;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.6rem 1.4rem;
-  align-content: start;
-  justify-content: center;
-  background: linear-gradient(170deg, #c9d4d8, #e8dccd 55%, #d6b9a4);
-}
-.home .a {
-  text-align: center;
-  font-size: 0.75rem;
-  color: #1c1b19;
-  font-weight: 500;
-}
-.home .ic {
-  width: 4rem;
-  height: 4rem;
-  margin: 0 auto 0.4rem;
-}
-.home .wait::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-}
-.home .wait::after {
-  content: "";
-  position: absolute;
-  inset: 27%;
-  border-radius: 50%;
-  background: conic-gradient(#fff var(--ring), rgba(255, 255, 255, 0.35) 0);
-  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%);
-  mask: radial-gradient(circle, transparent 58%, #000 60%);
-  animation: ring 2.5s linear forwards;
-}
-@property --ring {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 62%;
-}
-@keyframes ring {
-  from {
-    --ring: 0%;
-  }
-  to {
-    --ring: 100%;
-  }
-}
-@media (min-width: 40rem) {
-  .home {
-    grid-template-columns: repeat(4, 5.5rem);
-  }
-}
-#show {
-  position: fixed;
-  right: calc(0.75rem + env(safe-area-inset-right));
-  bottom: calc(0.75rem + env(safe-area-inset-bottom));
-  z-index: 40;
-}
-#show > button {
-  font: 600 0.94rem var(--mono);
-  background: var(--fg);
-  color: var(--bg);
-  padding: 0.7rem 1.1rem;
-  border-radius: 999px;
-  min-height: 2.75rem;
-}
-#show .list {
-  position: absolute;
-  right: 0;
-  bottom: 3.4rem;
-  width: min(20rem, calc(100vw - 1.5rem));
-  max-height: min(34rem, calc(100dvh - 6rem));
-  overflow: auto;
-  overscroll-behavior: contain;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 0.6rem;
-  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.25);
-}
-#show .list h2 {
-  margin: 0.8rem 0.6rem 0.2rem;
-  font-size: 0.94rem;
-}
-#show .list button {
-  display: block;
-  width: 100%;
-  padding: 0.55rem 0.6rem;
-  border-radius: 8px;
-  font-size: 0.94rem;
-  line-height: 1.35;
-  min-height: 2.75rem;
-}
-#show .list button[aria-current] {
-  background: var(--fg);
-  color: var(--bg);
-}
-#show .two {
-  display: flex;
-  gap: 0.4rem;
-}
-#show .two button {
-  text-align: center;
-  border: 1px solid var(--line);
-}
 @media (min-width: 60rem) {
   main {
     max-width: 60rem;
@@ -682,8 +523,7 @@ a.cmd:active {
   .print .ln,
   .changed,
   .sheet,
-  .dim,
-  .home .wait::after {
+  .dim {
     animation: none;
     opacity: 1;
   }

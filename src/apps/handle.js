@@ -1,7 +1,6 @@
 // The owner's own iPhone apps, installed without the App Store (ARCHITECTURE.md § The apps).
 //
 //   /apps, /apps/<id>, /apps/<id>/<pull>   the page, behind Cloudflare's sign-in
-//   /apps/demo                             the same page on invented apps, for everybody
 //   /i/<link>/app.plist, app.ipa, icon     what iOS fetches: it cannot sign in, so a link is good for ten minutes
 //   /u/<id>                                what an app asks when it opens, with the key signed into it
 //   /phone/<invite>                        the answer of an iPhone that is being added
@@ -14,7 +13,6 @@ import PAGE from "./page/page.html";
 import CSS from "./page/page.css";
 import VIEW from "./page/view.js";
 import LIVE from "./page/live.js";
-import DEMO from "./page/demo.js";
 
 const ID = /^[a-z][a-z0-9-]{1,29}$/;
 const DEVICE = /^phone=([\w-]{8,40})$/;
@@ -47,9 +45,7 @@ const MANIFEST = `<link rel="manifest" href="/apps/manifest.json" crossorigin="u
 /** One page with everything in it: a phone reads it with one request. */
 function page(kind, first) {
   const nonce = secret(12);
-  const code = [VIEW, ...(kind === "demo" ? [DEMO] : []), LIVE]
-    .join("\n")
-    .replace(/^(import .*?;|export )/gms, "");
+  const code = `${VIEW}\n${LIVE}`.replace(/^(import .*?;|export )/gms, "");
   const body = PAGE.replace("/*css*/", () => CSS)
     .replaceAll("$nonce", nonce)
     .replace("$kind", kind)
@@ -87,7 +83,6 @@ export async function apps(request, env) {
 // ---- The owner ----------------------------------------------------------------------------------------
 
 async function owners(request, env, store, url, [what, more]) {
-  if (what === "demo" && request.method === "GET") return page("demo");
   if (!env.ACCESS_AUD)
     return request.method === "GET" && !what ? page("setup") : text("not set up\n", 503);
   if (!(await owner(request, env))) return text("sign in first\n", 403);
