@@ -1,7 +1,14 @@
 // The apps' page as it runs at Cloudflare: the real Worker and its object in workerd, with stand-ins for GitHub's
 // and Cloudflare's signatures, an iPhone that is added, and an app that is built, signed, installed and opened.
 import assert from "node:assert/strict";
-import { createHash, generateKeyPairSync, createSign, randomBytes } from "node:crypto";
+import {
+  createHash,
+  createPublicKey,
+  createSign,
+  generateKeyPairSync,
+  randomBytes,
+  verify,
+} from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { after, before, describe, it } from "node:test";
 import { createTestHarness } from "wrangler";
@@ -41,12 +48,37 @@ const signing = (more = {}) =>
 const owner = (more = {}, how) =>
   token({ iss: TEAM, aud: ["the-page"], email: "alex@example.com", ...more }, how);
 
+// The standards dashboard: what it was told, and how it answers.
+const heard = { boards: [], icons: [], down: false, words: [] };
+async function dashboard(url, request) {
+  heard.words.push(request.headers.get("authorization").slice("Bearer ".length));
+  if (heard.down) return new Response("no", { status: 502 });
+  const icon = new URL(url).searchParams.get("icon");
+  if (icon) {
+    heard.icons.push([icon, Buffer.from(await request.arrayBuffer())]);
+    return Response.json({});
+  }
+  const board = await request.json();
+  heard.boards.push(board);
+  return Response.json({ icons: board.apps.filter((a) => a.icon).map((a) => a.id) });
+}
+async function hears(what, seconds = 8) {
+  for (let i = 0; i < seconds * 20; i++) {
+    const last = heard.boards.at(-1);
+    if (last && what(last)) return last;
+    await new Promise((done) => setTimeout(done, 50));
+  }
+  throw new Error(`the dashboard never heard that: ${JSON.stringify(heard.boards.at(-1))}`);
+}
+
 // The Worker's own requests go out through this process, where only the two signers answer.
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
   const url = String(input.url ?? input);
   if (url === `${GITHUB}/.well-known/jwks` || url === `${TEAM}/cdn-cgi/access/certs`)
     return Response.json({ keys: [{ ...publicKey.export({ format: "jwk" }), kid: "one" }] });
+  if (url.startsWith("https://ci.example.com/hooks/iphone"))
+    return dashboard(url, new Request(input, init));
   return /^http:\/\/(127\.0\.0\.1|localhost|\[::1\])[:/]/.test(url)
     ? realFetch(input, init)
     : new Response("nowhere", { status: 404 });
@@ -55,7 +87,7 @@ const server = createTestHarness({
   workers: [
     {
       configPath: "./wrangler.jsonc",
-      vars: { STANDARDS: "alex/standards" },
+      vars: { STANDARDS: "alex/standards", DASHBOARD: "https://ci.example.com", PAGE: AT },
       secrets: { ACCESS_TEAM: TEAM, ACCESS_AUD: "the-page" },
     },
     {
@@ -493,6 +525,63 @@ describe("an app, from its first build to the Home Screen", () => {
     const kept = [(await notes()).newest, ...(await notes()).earlier].map((v) => v.version);
     assert.equal(kept.length, 11);
     assert.deepEqual([kept[0], kept[9], kept[10]], ["1.22.0", "1.13.0", "1.0.0"]);
+  });
+
+  it("tells the dashboard what there is, and signs it", async () => {
+    const board = await hears((b) => b.apps[0]?.newest?.version === "1.22.0");
+    const [app] = board.apps;
+    assert.deepEqual(
+      [app.id, app.number, app.repo, app.bundle, app.earlier.length],
+      ["notes", 1, "alex/notes", "com.example.notes", 10],
+    );
+    assert.deepEqual(
+      app.here.map((h) => [h.phone, h.pull, h.version, h.ends]),
+      [
+        [phone, 0, "1.0.0", "2099-12-26"],
+        [phone, 5, "0.0.0", "2099-12-26"],
+      ],
+    );
+    assert.deepEqual([board.phones[0].name, "udid" in board.phones[0]], ["iPhone 18 Pro", false]);
+    assert.equal(heard.icons[0][0], "notes");
+    assert.deepEqual([...heard.icons[0][1].subarray(1, 4)], [80, 78, 71]);
+
+    const { keys } = await (await ask("/.well-known/jwks")).json();
+    assert.deepEqual(Object.keys(keys[0]).sort(), ["alg", "e", "kid", "kty", "n", "use"]);
+    const [head, body, mark] = heard.words.at(-1).split(".");
+    const said = JSON.parse(Buffer.from(body, "base64url"));
+    assert.deepEqual([said.iss, said.aud], [AT, "standards-dashboard"]);
+    assert.equal(JSON.parse(Buffer.from(head, "base64url")).kid, keys[0].kid);
+    const by = createPublicKey({ key: keys[0], format: "jwk" });
+    const text = Buffer.from(`${head}.${body}`);
+    assert.ok(verify("RSA-SHA256", text, by, Buffer.from(mark, "base64url")));
+  });
+
+  it("counts how often the same went wrong, and tells the dashboard Apple's own trouble", async () => {
+    const trouble = { title: "Signing did not finish", text: "It is tried again by itself." };
+    for (let n = 0; n < 3; n++)
+      await tell({ making: { app: "notes", version: "1.23.0", step: 0, of: 26, trouble } });
+    await tell({ apple: { trouble: { title: "Apple wants new terms accepted" } } });
+    const board = await hears((b) => b.apple.trouble && b.apps[0].making?.trouble.tries === 3);
+    assert.equal(board.apple.trouble.title, "Apple wants new terms accepted");
+    await tell({ apple: { trouble: null }, made: { app: "notes" } });
+    await hears((b) => !b.apple.trouble && !b.apps[0].making);
+  });
+
+  it("tells the dashboard everything again when signing has looked, whatever was said before", async () => {
+    await hears(() => true);
+    await new Promise((done) => setTimeout(done, 1500));
+    const had = heard.boards.length;
+    await ask("/ci/work", { headers: { authorization: `Bearer ${signing()}` } });
+    for (let i = 0; i < 100 && heard.boards.length === had; i++)
+      await new Promise((done) => setTimeout(done, 50));
+    assert.equal(heard.boards.length, had + 1);
+  });
+
+  it("withdraws a version, and its page offers the one before", async () => {
+    const gone = JSON.stringify({ number: 1, gone: "1.22.0" });
+    const headers = { authorization: `Bearer ${signing()}` };
+    assert.equal((await ask("/ci/want", { method: "POST", headers, body: gone })).status, 200);
+    assert.equal((await notes()).newest.version, "1.21.0");
   });
 
   it("forgets an iPhone that is removed", async () => {

@@ -24,8 +24,7 @@ async function key(address, id) {
   }
   const found = known.keys.find((k) => k.kid === id && k.kty === "RSA");
   if (!found) return null;
-  const rs256 = { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" };
-  return crypto.subtle.importKey("jwk", { kty: "RSA", n: found.n, e: found.e }, rs256, false, [
+  return crypto.subtle.importKey("jwk", { kty: "RSA", n: found.n, e: found.e }, RS256, false, [
     "verify",
   ]);
 }
@@ -95,15 +94,41 @@ export async function run(request, env, origin) {
   return file === `${workflows}standards.yml` ? { is: "pipeline", said } : null;
 }
 
+// ---- What this page signs itself ----------------------------------------------------------------------
+
+const RS256 = { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" };
+const word = (value) =>
+  btoa(String.fromCharCode(...value))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+
+/** A private key as a JSON Web Key, with a name. */
+export async function keypair() {
+  const made = await crypto.subtle.generateKey(
+    { ...RS256, modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) },
+    true,
+    ["sign", "verify"],
+  );
+  const { kty, n, e, d, p, q, dp, dq, qi } = await crypto.subtle.exportKey("jwk", made.privateKey);
+  return { kty, n, e, d, p, q, dp, dq, qi, kid: secret(9) };
+}
+
+/** A JSON Web Token that says this. Whoever hears it reads the key at /.well-known/jwks. */
+export async function signed(said, { kid, ...key }) {
+  const text = [{ alg: "RS256", typ: "JWT", kid }, said]
+    .map((part) => word(new TextEncoder().encode(JSON.stringify(part))))
+    .join(".");
+  const by = await crypto.subtle.importKey("jwk", key, RS256, false, ["sign"]);
+  const mark = await crypto.subtle.sign(RS256.name, by, new TextEncoder().encode(text));
+  return `${text}.${word(new Uint8Array(mark))}`;
+}
+
 export async function hash(text) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export function secret(size = 24) {
-  const some = crypto.getRandomValues(new Uint8Array(size));
-  return btoa(String.fromCharCode(...some))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+  return word(crypto.getRandomValues(new Uint8Array(size)));
 }

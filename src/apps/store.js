@@ -3,7 +3,7 @@
 // change the moment it is made.
 
 import { DurableObject } from "cloudflare:workers";
-import { hash, secret } from "./proof.js";
+import { hash, keypair, secret, signed } from "./proof.js";
 
 const CHUNK = 1 << 20;
 const MINUTE = 60_000;
@@ -13,6 +13,8 @@ export const STUCK_MS = 2 * MINUTE;
 const KEPT = 10; // versions of each app
 const PREVIEW_DAYS = 30;
 const SAID_EVERY_MS = 250; // how often a page hears of bytes
+const REPORT_MS = 1000;
+const AGAIN_MINUTES = [1, 5, 15, 60];
 
 const TABLES = `
 create table if not exists apps (id text primary key, number integer, repo text, repo_id integer, name text, icon blob, icon_at integer, ended integer default 0, builds integer default 0);
@@ -31,6 +33,7 @@ create table if not exists invites (token text primary key, until integer);
 create table if not exists arrivals (token text primary key, phone text, until integer);
 create table if not exists builds (app text, build integer, ends text, primary key (app, build));
 create table if not exists wanted (app text, what text, at integer, primary key (app, what));
+create table if not exists own (name text primary key, value text);
 `;
 
 export class Apps extends DurableObject {
@@ -274,6 +277,7 @@ export class Apps extends DurableObject {
   tell(now = true) {
     if (!now && Date.now() - this.saidAt < SAID_EVERY_MS) return;
     this.saidAt = Date.now();
+    if (now) this.ctx.waitUntil(this.report());
     const words = new Map();
     for (const socket of this.ctx.getWebSockets()) {
       const phone = socket.deserializeAttachment() ?? "";
@@ -297,12 +301,116 @@ export class Apps extends DurableObject {
     this.sql.exec("delete from arrivals where until < ?", Date.now());
     this.sql.exec("delete from links where made < ?", Date.now() - DAY);
     this.tell();
+    await this.reporting();
   }
 
   async later(ms) {
     const set = await this.ctx.storage.getAlarm();
     const at = Date.now() + ms;
     if (!set || set > at || set < Date.now()) await this.ctx.storage.setAlarm(at);
+  }
+
+  // ---- What the dashboard hears -----------------------------------------------------------------------
+
+  own(name, value) {
+    if (value === undefined)
+      return JSON.parse(this.one("select value from own where name = ?", name)?.value ?? "null");
+    this.sql.exec("insert or replace into own values (?, ?)", name, JSON.stringify(value));
+  }
+
+  /** What signs for this page: made once, and it never leaves. */
+  async key() {
+    if (!this.own("key")) this.own("key", await keypair());
+    return this.own("key");
+  }
+
+  async keys() {
+    const { kty, n, e, kid } = await this.key();
+    return { keys: [{ kty, n, e, kid, alg: "RS256", use: "sig" }] };
+  }
+
+  /** Everything but who looks at the page: the standards dashboard shows it, and pushes what is new in it. */
+  board() {
+    return {
+      phones: this.all("select id, name, state, added from phones order by added"),
+      apple: this.own("apple") ?? {},
+      apps: this.all("select * from apps order by name collate nocase").map((app) => {
+        const { newest, earlier, making, previews, bundle } = this.app(app, null, 0);
+        return {
+          id: app.id,
+          number: app.number,
+          name: app.name,
+          repo: app.repo,
+          icon: app.icon_at ?? 0,
+          ended: Boolean(app.ended),
+          bundle,
+          newest,
+          earlier,
+          making,
+          here: this.all(
+            "select phone, pull, version, build, at, (select ends from builds where builds.app = here.app and builds.build = here.build) as ends from here where app = ? order by at",
+            app.id,
+          ),
+          previews: previews.map(({ pull, state, version, ready, at, size, making }) => ({
+            pull,
+            state,
+            version,
+            ready,
+            at,
+            size,
+            making,
+          })),
+        };
+      }),
+    };
+  }
+
+  /** What changed is told within a second or so, several changes at once. */
+  async report() {
+    if (!this.env.DASHBOARD || this.own("due")) return;
+    this.own("due", { at: Date.now() + REPORT_MS, tries: 0 });
+    await this.later(REPORT_MS);
+  }
+
+  async reporting() {
+    const due = this.own("due");
+    if (!due) return;
+    if (due.at > Date.now() + 100) return this.later(due.at - Date.now());
+    const said = JSON.stringify(this.board());
+    const mark = await hash(said);
+    this.own("due", null); // what changes from here on is told again
+    try {
+      if (mark !== this.own("reported")) await this.post(said);
+      this.own("reported", mark);
+    } catch (error) {
+      console.log(`the dashboard did not take it: ${error}`);
+      const wait = AGAIN_MINUTES[Math.min(due.tries, AGAIN_MINUTES.length - 1)] * MINUTE;
+      this.own("due", { at: Date.now() + wait, tries: due.tries + 1 });
+      await this.later(wait);
+    }
+  }
+
+  async post(said) {
+    const at = `${this.env.DASHBOARD}/hooks/iphone`;
+    const send = async (address, type, body) => {
+      const now = Math.floor(Date.now() / 1000);
+      const word = await signed(
+        { iss: this.env.PAGE, aud: "standards-dashboard", iat: now, exp: now + 300 },
+        await this.key(),
+      );
+      const res = await fetch(address, {
+        method: "POST",
+        headers: { authorization: `Bearer ${word}`, "content-type": type },
+        body,
+      });
+      if (!res.ok) throw new Error(`it answered ${res.status}`);
+      return res.json();
+    };
+    // It answers which icons it does not have as they are now.
+    for (const id of (await send(at, "application/json", said)).icons ?? []) {
+      const icon = this.icon(id);
+      if (icon) await send(`${at}?icon=${encodeURIComponent(id)}`, "image/png", icon);
+    }
   }
 
   icon(id) {
@@ -591,8 +699,11 @@ export class Apps extends DurableObject {
     this.tell();
   }
 
-  /** All that signing has to know to see what is due. */
-  work() {
+  /** All that signing has to know to see what is due. It asks every hour, and as often the dashboard is told
+   *  everything, whatever it has: it may have lost what it had. */
+  async work() {
+    this.own("reported", null);
+    await this.report();
     return {
       phones: this.all("select id, udid, name, state from phones"),
       wanted: this.all("select * from wanted").map((w) => ({ app: w.app, ...JSON.parse(w.what) })),
@@ -626,8 +737,23 @@ export class Apps extends DurableObject {
 
   told(said) {
     const now = Date.now();
+    if (said.apple) this.own("apple", { ...this.own("apple"), ...said.apple });
     if (said.making) {
       const m = said.making;
+      if (m.trouble) {
+        const had = this.one(
+          "select trouble from making where app = ? and pull = ?",
+          m.app,
+          m.pull ?? 0,
+        )?.trouble;
+        const was = had ? JSON.parse(had) : null;
+        const same = was?.title === m.trouble.title;
+        m.trouble = {
+          ...m.trouble,
+          since: same ? was.since : now,
+          tries: (same ? was.tries : 0) + 1,
+        };
+      }
       this.sql.exec(
         "insert or replace into making values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
         m.app,

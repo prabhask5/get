@@ -6,6 +6,7 @@
 //   /u/<id>                                what an app asks when it opens, with the key signed into it
 //   /phone/<invite>                        the answer of an iPhone that is being added
 //   /ci/…                                  runs of standards, proven by GitHub
+//   /.well-known/jwks                      the key that signs what the standards dashboard is told
 
 import { hash, owner, run, secret } from "./proof.js";
 import { LINK_MS } from "./store.js";
@@ -19,7 +20,7 @@ const ID = /^[a-z][a-z0-9-]{1,29}$/;
 const DEVICE = /^phone=([\w-]{8,40})$/;
 const LARGEST = 100_000_000;
 
-export const isApps = (path) => /^\/(apps|i|u|phone|ci)(\/|$)/.test(path);
+export const isApps = (path) => /^\/(apps|i|u|phone|ci|\.well-known\/jwks)(\/|$)/.test(path);
 
 const safe = {
   "x-content-type-options": "nosniff",
@@ -79,6 +80,7 @@ export async function apps(request, env) {
   if (top === "i") return installing(request, store, url, rest);
   if (top === "u") return asking(request, store, url, rest);
   if (top === "phone") return adding(request, store, url, rest);
+  if (top === ".well-known") return json(await store.keys());
   return runs(request, env, store, url, rest);
 }
 
@@ -349,7 +351,9 @@ async function runs(request, env, store, url, [what, more]) {
   if (what === "want") {
     const said = await request.json();
     const app = (await store.work()).apps.find((a) => a.number === said.number);
-    if (app) await store.want(app.id, said.pull ? { pull: said.pull } : { back: said.back });
+    if (app && said.gone)
+      await store.told({ withdrawn: { app: app.id, version: said.gone, gone: true } });
+    else if (app) await store.want(app.id, said.pull ? { pull: said.pull } : { back: said.back });
     return json({});
   }
   if (what === "told") {

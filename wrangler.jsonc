@@ -20,7 +20,12 @@
   "services": [{ "binding": "SIGNING", "service": "standards-webhook", "entrypoint": "Signing" }],
   // Whose runs may hand over an app. Who the owner is (ACCESS_TEAM, ACCESS_AUD) are secrets that
   // `standards iphone setup` stores; without them there is only the demo.
-  "vars": { "STANDARDS": "prabhask5/standards" },
+  // The dashboard is told what there is, with a word this page signs.
+  "vars": {
+    "STANDARDS": "prabhask5/standards",
+    "PAGE": "https://get.prabhas.io",
+    "DASHBOARD": "https://ci.prabhas.io",
+  },
   // Workers Builds runs `wrangler preview` for pull requests, which refuses to run without this block.
   "previews": {},
 }
